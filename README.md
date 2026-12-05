@@ -27,6 +27,8 @@ python -m pip install -c constraints.txt -e .
 
 The published evaluations used CUDA BF16. CPU inference uses float32 and can change individual pixels close to a cutoff.
 
+The v1.0.1 implementation restores the archived CUDA training settings. On the recorded GPU/software stack the released road weights reproduce the 8-bit foreground and total-pixel histograms for all 554 test fields at each of three seeds. For industrial seed 17 the four reconstructed input arrays match the archived SHA-256 digests. A fresh 240-update spatial fine-tune followed the same crop schedule but gave a different optimization trajectory from the archived fit. Use the released checkpoints to reproduce the paper's predictions.
+
 ## Predict
 
 ```shell

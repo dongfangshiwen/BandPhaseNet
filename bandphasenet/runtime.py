@@ -44,7 +44,10 @@ def environment(seed):
     torch.manual_seed(seed)
     torch.set_num_threads(2)
     cv2.setNumThreads(1)
+    torch.set_float32_matmul_precision("high")
     torch.backends.cudnn.benchmark = False
+    torch.backends.cudnn.deterministic = True
+    torch.backends.cudnn.allow_tf32 = True
 
 
 def resolve_cut(supplied, record):

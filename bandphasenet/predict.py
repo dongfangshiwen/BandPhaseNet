@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 import torch
-from .runtime import load_checkpoint, resolve_cut
+from .runtime import environment, load_checkpoint, resolve_cut
 from .inference import native_probability, codes
 
 
@@ -22,6 +22,7 @@ def main():
     p.add_argument("--cut", type=int)
     p.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     args = p.parse_args()
+    environment(17)
     model, record = load_checkpoint(args.weights, args.device)
     cutoff = resolve_cut(args.cut, record)
     with Image.open(args.image) as im:
