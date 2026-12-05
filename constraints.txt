@@ -1,0 +1,7 @@
+torch==2.11.0
+torchvision==0.26.0
+transformers==4.57.1
+numpy==2.5.4
+scipy==1.18.1
+opencv-python-headless==5.1.0.95
+Pillow==13.0.0

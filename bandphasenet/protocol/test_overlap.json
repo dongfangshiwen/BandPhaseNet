@@ -1,0 +1,37 @@
+{
+  "deep": {
+    "total": 237,
+    "groups": 60,
+    "exclude": [
+      "test_11216"
+    ],
+    "exact": 0,
+    "max_ncc": 0.9969058036804199,
+    "closest": [
+      "test_11216",
+      "train_11158"
+    ]
+  },
+  "crack500": {
+    "total": 200,
+    "groups": 200,
+    "exclude": [],
+    "exact": 0,
+    "max_ncc": 0.7952709197998047,
+    "closest": [
+      "IMG_5752",
+      "train_11196"
+    ]
+  },
+  "cfd": {
+    "total": 118,
+    "groups": 118,
+    "exclude": [],
+    "exact": 0,
+    "max_ncc": 0.8246141076087952,
+    "closest": [
+      "test_058",
+      "train_11196"
+    ]
+  }
+}

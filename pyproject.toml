@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bandphasenet"
+version = "1.0.0"
+description = "Band-wise logit fusion and four-phase refinement for surface crack segmentation"
+requires-python = ">=3.11"
+dependencies = ["torch", "torchvision", "transformers", "numpy", "scipy", "opencv-python-headless", "Pillow"]
+
+[tool.setuptools.packages.find]
+include = ["bandphasenet*"]
+
+[tool.setuptools.package-data]
+bandphasenet = ["protocol/*.json", "protocol/*.csv", "protocol/*/*.json", "protocol/*/*.csv"]

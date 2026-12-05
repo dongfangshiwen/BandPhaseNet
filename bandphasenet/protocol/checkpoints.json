@@ -1,0 +1,77 @@
+[
+  {
+    "stage": "road",
+    "seed": 17,
+    "filename": "bandphasenet-road-s17.pt",
+    "cut": 100,
+    "sha256": "03ca94dc92b1dd7e2977b358aa4fa0c3df07b3941963234198c4d16cca96f658",
+    "parameters": 9104190,
+    "epoch": 75
+  },
+  {
+    "stage": "industrial",
+    "seed": 17,
+    "filename": "bandphasenet-industrial-s17.pt",
+    "cut": 188,
+    "sha256": "d454edad6539c9c8c79ad6cbed258f5e3b5cb785976b792f61615b20bc0ecd2d",
+    "parameters": 9104190
+  },
+  {
+    "stage": "spatial",
+    "seed": 17,
+    "filename": "bandphasenet-spatial-s17.pt",
+    "cut": 135,
+    "sha256": "1f057656d3fe03c25b878492805b9407eda3ada8db545e4d2a4301ada0b76c3a",
+    "parameters": 9105599
+  },
+  {
+    "stage": "road",
+    "seed": 29,
+    "filename": "bandphasenet-road-s29.pt",
+    "cut": 46,
+    "sha256": "ebada7530c268d7304ea82a37d60f88cf76ddf34e0b4e22a0a4f93e955a0eecc",
+    "parameters": 9104190,
+    "epoch": 65
+  },
+  {
+    "stage": "industrial",
+    "seed": 29,
+    "filename": "bandphasenet-industrial-s29.pt",
+    "cut": 240,
+    "sha256": "11d771fba3883c5c51e9084a86d11aafe201a4f59fb03f83026a6677f2dd0a6d",
+    "parameters": 9104190
+  },
+  {
+    "stage": "spatial",
+    "seed": 29,
+    "filename": "bandphasenet-spatial-s29.pt",
+    "cut": 191,
+    "sha256": "26a60717e6a3eebbc4ac061ba700b40eee7ae0bce469ad5d72dc95243e4653e0",
+    "parameters": 9105599
+  },
+  {
+    "stage": "road",
+    "seed": 47,
+    "filename": "bandphasenet-road-s47.pt",
+    "cut": 62,
+    "sha256": "7807c8a2694cc2882b59a5f111403c3c1e377ac912ca591c6b738e888fa7510e",
+    "parameters": 9104190,
+    "epoch": 60
+  },
+  {
+    "stage": "industrial",
+    "seed": 47,
+    "filename": "bandphasenet-industrial-s47.pt",
+    "cut": 238,
+    "sha256": "270fe5754c1e0d22b9a04265cbb7b0a5a68f7946fd9a2e3e19649bb7a50a580d",
+    "parameters": 9104190
+  },
+  {
+    "stage": "spatial",
+    "seed": 47,
+    "filename": "bandphasenet-spatial-s47.pt",
+    "cut": 189,
+    "sha256": "19d89b182e30bd93c6948a8d8234c2c6b0459a67999b89f18eb7d09d4ce99261",
+    "parameters": 9105599
+  }
+]
