@@ -73,6 +73,9 @@ def ridge_cues(raw):
 
 
 class PhaseDecoder(nn.Module):
+    # The paired control has identical weights. Its forward rule is not in state_dict.
+    shared = False
+
     def __init__(self):
         super().__init__()
         self.project = nn.Sequential(
@@ -110,4 +113,9 @@ class PhaseDecoder(nn.Module):
         weights = v[:, :20].reshape(b, 4, 5, h, w).softmax(2) - 0.2
         transport = (weights * neighbors[:, None]).sum(2)
         signed = 4 * (v[:, 20:] / 4).tanh()
-        return z + F.pixel_shuffle(transport + signed, 2)
+        residual = transport + signed
+        if self.shared:
+            return z + F.interpolate(
+                residual.mean(1, keepdim=True), scale_factor=2, mode="nearest"
+            )
+        return z + F.pixel_shuffle(residual, 2)

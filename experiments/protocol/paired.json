@@ -1,0 +1,36 @@
+{
+  "seeds": [
+    17,
+    29,
+    47
+  ],
+  "new_fits": [
+    "mixed",
+    "scale",
+    "joint",
+    "broadcast"
+  ],
+  "archived_controls": [
+    "own",
+    "shared"
+  ],
+  "training_plan_utc": "2026-12-20T05:11:01.444907+00:00",
+  "external_plan_utc": "2026-12-20T05:13:51.034736+00:00",
+  "locked_utc": "2026-12-20T07:14:47.258062+00:00",
+  "evaluation_utc": "2026-12-20T07:14:57.849476+00:00",
+  "completed_utc": "2026-12-20T07:20:06.284454+00:00",
+  "deepcrack_zip": "ec3fc2bee3b71c2cc3c74739cbc51c97b77f78193d08ce3dda0e16d7d41bf585",
+  "cracktrans_zip": "99b86f64395fcf82fcdfb33330a112afee8a849c1ffc71278b4b28f4b7b2eb85",
+  "design": "Exploratory after previous studies. Pair groups and seeds, 102400 resamples, Bonferroni percentile family of 12. Joint vs broadcast on native foreground Dice, D<=2 eligible segment recovery and 256 mixed-cell Order on DeepCrack, processed CRACK500, CFD. Edmonton direct pooled Dice for joint minus own, scale main effect averaged over mixed on/off and joint minus broadcast. Edmonton is previously inspected, not a fresh validation. No further tuning. Additional independent survey if available, separate descriptive evaluation. All other indices descriptive. Report all arms, failures and per-seed scores. No redefinition after observing results.",
+  "transfer": "One additional unseen road survey. Include all 455 paired fields in order except prior or internal exact grayscale duplicate or >=0.985 normalized correlation with any of eight transformed 32-square thumbnails. Check DeepCrack train/validation/test, processed CRACK500, CFD, Brazilian and Canadian archives. No tuning/validation. Same 256 grayscale area resize and native label scoring as source. All models at DeepCrack validation cutoff. Index first, middle, last s17 for visual checks.",
+  "followup": "6 matched variants and LinkNet-18 and CrackSnakeNet as descriptive controls. New external family of three follow-up contrasts for pooled Dice as in Edmonton. Joint minus original, main effect of scale across mixed conditions, joint minus broadcast. 102400 paired field and seed resamples, Bonferroni simultaneous 95%. No claim of independent sites within the data, no intact-photo screening inference. All models and thresholds locked before scoring.",
+  "additional": "Apply published levels. Paired mean ablation subtracts pre-head logit from final score, averages the 4 residuals per cell, adds to original logit, keeps original threshold. A shared correction preserves pre-head order. Secondary boundary F1 compares inner 3x3 contours with 2px Euclidean tolerance. Select first, middle and final external and road images at seed17. No experimental selection.",
+  "external_controls": {
+    "linknet18_17": "b8f5d45a2548c7eba76e4828fb1d5d6877e6beba9c075a759758c2ff6187e6d0",
+    "linknet18_29": "c09dfbc316af4683cf8b897bce370cd0c4ca9e4e2d9938374545df94ecc4b0f8",
+    "linknet18_47": "ba1205fb71aa0e250ffecae42295884b5700d0fc4fa9230d3858bc00688c013d",
+    "snake_17": "1c39d90f5ea8caa2462c871c42ed1bc2f88fd56df555396d88d9fc0b74805ff4",
+    "snake_29": "2371370bb7ecd5be913e27e00e24c5fc8f2688dbd4ed9e654803e4050cf7eb7b",
+    "snake_47": "d5f9a9937631073bfca18443ce7a248039281592be4cc99fbda83ad4db9e3984"
+  }
+}

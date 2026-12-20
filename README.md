@@ -10,6 +10,8 @@ BandPhaseNet is a PyTorch model for tracing surface cracks in photographs. A sha
 
 [Quick start](#quick-start) · [Checkpoints](#checkpoints) · [Road results](#road-results) · [Experiments](#decoder-and-transfer-experiments) · [Tables 1–14](experiments/results/paper/README.md) · [Architecture](#architecture) · [Data and splits](DATA.md)
 
+**Paired experiments.** [12 new training runs](experiments/paired/README.md) test mixed-cell supervision, scale consistency and separate versus shared pixel corrections. Each fit has 9,104,190 parameters. The [results](#paired-training-and-transfer) include six archived controls, per-image counts and a CPU replay of the estimates.
+
 ## Quick start
 
 Use Python 3.13 to match the reference environment. The pinned NumPy and SciPy versions require at least Python 3.12. The commands below install the CUDA 12.8 wheels.
@@ -113,7 +115,7 @@ python -m pip install numpy==2.5.4
 python -m experiments.replay --out runs/replay
 ```
 
-**What does the refinement head add?** The five-seed end-to-end experiment in [Table 5](experiments/results/paper/table_05.csv) found no consistent gate-by-head interaction. We then froze the same parent within each seed to isolate the final head. Six new fits completed a 2 × 2 comparison with six existing fits. Both heads produce four residuals. They differ in hidden width and how they mix neighboring logits.
+**What does the refinement head add?** The five-seed end-to-end experiment in [Table 5](experiments/results/paper/table_05.csv) found no consistent gate-by-head interaction. We then froze the same parent within each seed to isolate the final head. Six frozen-head fits completed a 2 × 2 comparison with six existing fits. Both heads produce four residuals. They differ in hidden width and how they mix neighboring logits.
 
 | Dynamic minus fixed convolution, averaged over loss settings | DeepCrack | Processed CRACK500 | CFD |
 | --- | ---: | ---: | ---: |
@@ -123,11 +125,32 @@ python -m experiments.replay --out runs/replay
 
 Here bold marks simultaneous 95% intervals excluding zero, including the adverse result. The centered loss improved ordering by 2.36 and 1.58 points on the two transfer sets. In a separate 56-input comparison, allowing distinct corrections improved ordering on both transfer sets, with all three Dice intervals spanning zero. See [Tables 7](experiments/results/paper/table_07.csv), [8](experiments/results/paper/table_08.csv) and [9](experiments/results/paper/table_09.csv).
 
-**Does changing input scale improve transfer?** On 593 positive Edmonton frames, the original road model scored 8.17% Dice with direct resizing, 5.67% with aspect-preserving padding and 7.20% with native tiles. The last two settings were explored after the direct test. No threshold was tuned on Edmonton. LinkNet-18 and CrackSnakeNet both had higher direct-resize Dice. These positive frames cannot measure alarms on intact images. See [Table 10](experiments/results/paper/table_10.csv) and the [27 individual runs](experiments/results/canada_seeds.csv).
+### Paired training and transfer
+
+[Table 10](experiments/results/paper/table_10.csv) compares six BandPhaseNet configurations with two reference networks. Each entry is the mean foreground Dice (%) across three seeds, using each fit's DeepCrack validation cutoff. Bold marks the highest displayed mean per column. CRACK500* is the processed split.
+
+| Model | DeepCrack | CRACK500* | CFD | Edmonton (593) | CrackTrans (312) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| CrackSnakeNet | 83.16 | 56.84 | 57.36 | 8.47 | 23.50 |
+| LinkNet-18 | 84.48 | 61.23 | 60.56 | 9.22 | 25.46 |
+| Original | 85.36 | 62.88 | **61.76** | 8.17 | 24.95 |
+| Shared | 85.65 | 63.02 | 61.42 | **9.47** | **29.20** |
+| Mixed cells | 85.17 | 61.47 | 60.01 | 6.54 | 23.63 |
+| Scale | **85.91** | 62.93 | 61.60 | 8.11 | 28.36 |
+| Joint | 85.33 | **63.04** | 61.59 | 9.41 | 27.20 |
+| Joint, shared | 84.97 | 62.86 | 61.69 | 7.50 | 26.68 |
+
+**Do separate corrections help?** With both losses active, Joint and Joint, shared differ only in whether each pixel receives its own correction or the cell mean. Separate corrections increased narrow-segment recovery by 2.18, 1.90 and 1.32 percentage points on the three road sets, respectively. Dice changed by +0.36, +0.19 and −0.10 points. All nine simultaneous intervals for Dice, ordering and recovery include zero. [Table 7](experiments/results/paper/table_07.csv) reports the end-to-end and frozen-backbone comparisons separately.
+
+**What transfers?** The estimated effect of scale consistency, averaged over training with and without the mixed-cell loss, was +1.41 Dice points on Edmonton (simultaneous 95% interval 0.09 to 3.11) and +3.49 on CrackTrans (0.57 to 7.24). The effect was positive for each seed. The intervals for Joint minus Original include zero on both sets. Shared had the highest mean Dice on both external sets. Edmonton had been examined previously. CrackTrans was a separate follow-up, and its scale interval includes zero when fields are grouped in blocks of 10 or 20 consecutive IDs. Neither set establishes a false-alarm rate on intact photographs. See [contrasts](experiments/results/paired/effects.csv) and [block sensitivity](experiments/results/paired/id_blocks.csv).
+
+### Other transfer checks
+
+**Does changing input scale improve transfer?** On 593 positive Edmonton frames, the original road model scored 8.17% Dice with direct resizing, 5.67% with aspect-preserving padding and 7.20% with native tiles. The last two settings were explored after the direct test. No threshold was tuned on Edmonton. LinkNet-18 and CrackSnakeNet both had higher direct-resize Dice. These positive frames cannot measure alarms on intact images. See the [Edmonton scale diagnostic](experiments/results/edmonton_modes.csv) and the [27 individual runs](experiments/results/canada_seeds.csv).
 
 **Industrial adaptation.** With spatial correction, BandPhaseNet exceeded the seven public comparators in mean Dice on BCL, BAM, A12 and UK masonry. The base variant scored higher than the spatial variant on BCL. Results vary substantially by domain. See [Table 11](experiments/results/paper/table_11.csv) and [Table 13](experiments/results/paper/table_13.csv).
 
-**Version scope.** The manuscript cites [v1.0.1](https://github.com/dongfangshiwen/BandPhaseNet/releases/tag/v1.0.1) for the original implementation and nine linked checkpoints. The current branch adds frozen-head fitting and scoring, Edmonton evaluation and count-based replay. This update leaves the archived release and its checkpoint hashes unchanged. The [experiment guide](experiments/README.md) identifies which runs require local training or third-party implementations.
+**Version scope.** [v1.0.1](https://github.com/dongfangshiwen/BandPhaseNet/releases/tag/v1.0.1) links nine earlier road and industrial checkpoints. The [paired experiment directory](experiments/paired/) contains the new trainer, scoring code, statistical replay and Figure 8 script. [Training histories](experiments/results/paired/training.csv) and [checkpoint hashes, epochs and cutoffs](experiments/results/paired/fits.csv) cover all 18 BandPhaseNet fits. The 12 new checkpoint binaries are not distributed. The count-based analysis runs without those files or the original images.
 
 ## Reproduce the road benchmark
 
@@ -167,6 +190,7 @@ On the recorded hardware and software stack, the released road weights reproduce
 | [train.py](bandphasenet/train.py) and [adapt.py](bandphasenet/adapt.py) | Road training and industrial fine-tuning |
 | [inference.py](bandphasenet/inference.py) and [metrics.py](bandphasenet/metrics.py) | Probability reconstruction, threshold selection and scoring |
 | [protocol/](bandphasenet/protocol/) | Splits, exclusions, crop schedules, scores and weight checksums |
+| [paired/](experiments/paired/README.md) | End-to-end controls, scale consistency, external tests and Figure 8 |
 | [experiments/](experiments/README.md) | Frozen-head fits, transfer diagnostics and statistical replay |
 
 Dataset images, labels and third-party implementations remain available from their original providers.

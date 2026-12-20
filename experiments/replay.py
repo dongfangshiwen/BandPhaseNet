@@ -254,7 +254,7 @@ def heads(retained, reports):
                 else:
                     row = order[c, metric.lower()]
                     fields = ("delta", "lo", "hi")
-                    cells = table(7)[ci][1 + 2 * j : 3 + 2 * j]
+                    cells = [table(7)[ci][2 + j]]
                 np.testing.assert_allclose(
                     vals, [float(row[f]) for f in fields], rtol=0, atol=1e-10
                 )
@@ -335,8 +335,11 @@ def scale(retained, reports):
                 avg, [float(summary[model, mode][k]) for k in fields], atol=1e-10
             )
             values.extend(avg[:3])
-        compare(table(10)[i][1:], values)
-    print("Table 10: 27 runs on the same 593 positive frames verified.")
+        with (RESULTS / "edmonton_modes.csv").open(encoding="utf8") as f:
+            compare(list(csv.reader(f))[i + 1][1:], values)
+    print(
+        "Edmonton scale diagnostic: 27 runs on the same 593 positive frames verified."
+    )
 
 
 def main():
@@ -359,6 +362,9 @@ def main():
     check_seeds()
     heads(retained, reports)
     scale(retained, reports)
+    from .paired.replay import verify
+
+    verify(reports)
     if args.out:
         args.out.mkdir(parents=True, exist_ok=False)
         for name, data in reports.items():

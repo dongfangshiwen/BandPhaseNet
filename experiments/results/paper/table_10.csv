@@ -1,4 +1,9 @@
-Model,Direct resize / Dice,Direct resize / Prec.,Direct resize / Rec.,Aspect preserved / Dice,Aspect preserved / Prec.,Aspect preserved / Rec.,Native tiles / Dice,Native tiles / Prec.,Native tiles / Rec.
-BandPhaseNet,8.17,4.66,34.79,5.67,3.14,29.32,7.20,4.34,21.65
-LinkNet-18,9.22,5.32,35.40,7.02,3.94,32.87,7.47,4.72,19.72
-CrackSnakeNet,8.47,5.06,26.03,6.42,3.77,21.81,7.76,4.33,37.81
+Model,DeepCrack / Dice,CRACK500* / Dice,CFD / Dice,Edmonton (593) / Dice,Edmonton (593) / Precision,Edmonton (593) / Recall,CrackTrans (312) / Dice,CrackTrans (312) / Precision,CrackTrans (312) / Recall
+CrackSnakeNet,83.16,56.84,57.36,8.47,5.06,26.03,23.50,14.02,73.46
+LinkNet-18,84.48,61.23,60.56,9.22,5.32,35.40,25.46,16.36,61.26
+Original,85.36,62.88,61.76,8.17,4.66,34.79,24.95,15.65,63.30
+Shared,85.65,63.02,61.42,9.47,5.65,29.61,29.20,19.21,60.95
+Mixed cells,85.17,61.47,60.01,6.54,3.68,29.16,23.63,14.93,59.72
+Scale,85.91,62.93,61.60,8.11,4.68,31.74,28.36,18.36,62.27
+Joint,85.33,63.04,61.59,9.41,5.57,33.36,27.20,17.46,61.98
+"Joint, shared",84.97,62.86,61.69,7.50,4.28,30.94,26.68,17.00,62.13

@@ -2,6 +2,8 @@
 
 Run these commands from the root of a Git checkout. The experiment scripts and archived counts live in this checkout. The installable package contains the network and its baseline protocols.
 
+The [paired experiment guide](paired/README.md) covers the 12 new full-network fits, six archived controls, external cohorts, Tables 7 and 10 and Figure 8.
+
 ## Check the paper without a GPU
 
 Use Python 3.13 and NumPy 2.5.4 to match the analysis environment.
@@ -12,21 +14,22 @@ python -m experiments.replay
 python -m experiments.replay --out runs/replay
 ```
 
-The first replay only checks the results. The second also writes per-seed head metrics, paired effects and per-seed scale metrics to a new directory. Both check the SHA-256 values in [checksums.json](checksums.json) before reading the counts.
+The first replay only checks the results. The second also writes head metrics, per-seed scale metrics, end-to-end comparisons, paired effects and ID-block sensitivity estimates to a new directory. Both check the SHA-256 values in [checksums.json](checksums.json) before reading the counts.
 
 | Paper | Inputs included here | Verification |
 | --- | --- | --- |
 | [Tables 2–3](results/paper/table_02.csv) | [Seven road models](results/road_seeds.csv), [means](results/road_means.csv), [paired Dice intervals](results/road_paired.csv) | Recompute three-seed means and compare against the printed score rows |
 | [Table 5](results/paper/table_05.csv) | [Five-seed factorial](results/gate_seeds.csv), [effects](results/gate_effects.csv) | Recompute mean Dice, segment recovery and interpolated pixel recall at 1% pixel FPR |
 | [Table 6](results/paper/table_06.csv) | [Matched heads](results/replacement_seeds.csv), [effects](results/replacement_effects.csv) | Recompute three-seed Dice means for five end-to-end models |
-| [Tables 7–9](results/paper/table_07.csv) | [Image counts](results/counts/), [training curves](results/training_curves.csv), [selections](results/head_fits.csv) | Recompute the eight head rows and both families of paired bootstrap intervals |
-| [Table 10](results/paper/table_10.csv) | [Scale counts](results/counts/scale.csv), [cutoffs](protocol/scale.json), [individual runs](results/canada_seeds.csv) | Recompute all 27 overlap, precision and recall results and verify their three-seed means |
+| [Table 7 (frozen rows) and Tables 8–9](results/paper/table_07.csv) | [Image counts](results/counts/), [training curves](results/training_curves.csv), [selections](results/head_fits.csv) | Recompute the eight head rows and both families of paired bootstrap intervals |
+| [Table 7 (end-to-end rows)](results/paper/table_07.csv) and [Table 10](results/paper/table_10.csv) | [Paired fits and counts](results/paired/), [protocol](protocol/paired.json) | Verify 18 fits, 114 count sets, 15 contrasts, 18 block checks and printed results |
+| [Edmonton scale diagnostic](results/edmonton_modes.csv) | [Scale counts](results/counts/scale.csv), [cutoffs](protocol/scale.json), [individual runs](results/canada_seeds.csv) | Recompute all 27 overlap, precision and recall results and verify their three-seed means |
 
 The [complete table index](results/paper/README.md) also includes Tables 1, 4 and 11–14 as transcriptions. Raw runs for those tables and the earlier end-to-end ablation trainers are outside this update. The main [road model and industrial protocols](../README.md#reproduce-the-road-benchmark) remain available. The original [v1.0.1](https://github.com/dongfangshiwen/BandPhaseNet/releases/tag/v1.0.1) links to nine checkpoints. This checkout adds no new pretrained weights.
 
 ## Which model produced each number?
 
-The original network in Table 2 is trained end to end. It has 9,104,190 parameters. The five-seed experiment in Table 5 uses seeds 17, 29, 47, 71 and 89. Tables 7–9 use a separately trained parent with 9,102,966 parameters and a frozen encoder, both decoders, the first native correction and the fusion gates. Only the final replacement head is trainable. Table 10 returns to the original end-to-end road models.
+The original network in Table 2 is trained end to end. It has 9,104,190 parameters. The five-seed experiment in Table 5 uses seeds 17, 29, 47, 71 and 89. The frozen rows of Table 7 and Tables 8–9 use a separately trained parent with 9,102,966 parameters and a frozen encoder, both decoders, the first native correction and the fusion gates. Only the final replacement head is trainable. The end-to-end rows of Table 7 compare two fully trained models. Table 10 includes six end-to-end variants and two reference networks with locked source cutoffs.
 
 | Table 8 row | Run key | Head parameters | Inputs | Centered term |
 | --- | --- | ---: | ---: | --- |
@@ -87,4 +90,4 @@ Predictions are rounded to 8-bit codes after native probability reconstruction. 
 - Recovery is `100 × recovered / segments`. Keep nonbranching eight-connected skeleton components of at least five pixels at twice the foreground distance transform ≤ 2 pixels. A segment is recovered when at least half its pixels are covered.
 - Edmonton FPR is a background **pixel** rate. No-overlap counts positive frames with zero true-positive pixels. All retained frames contain cracks, so neither quantity estimates false alarms on intact photographs.
 
-[Table 7 estimates](results/order_effects.csv) compare extended and shared heads across three roads and two outcomes. [Table 9 estimates](results/effects.csv) use head, centered loss and interaction across three roads and three outcomes. The interaction is the loss effect for the dynamic head minus the loss effect for the fixed head. The paired bootstrap samples image groups and seeds jointly across arms, with 102,400 draws per cohort and Bonferroni-adjusted two-sided intervals over 6 or 27 contrasts, respectively.
+[Frozen-backbone estimates in Table 7](results/order_effects.csv) compare extended and shared heads across three roads and two outcomes. [Table 9 estimates](results/effects.csv) use head, centered loss and interaction across three roads and three outcomes. The interaction is the loss effect for the dynamic head minus the loss effect for the fixed head. The paired bootstrap samples image groups and seeds jointly across arms, with 102,400 draws per cohort and Bonferroni-adjusted two-sided intervals over 6 or 27 contrasts, respectively.

@@ -1,4 +1,7 @@
-Dataset,Δ Dice,Dice 95% CI,Δ order,Order 95% CI
-DeepCrack,−0.14,"[−0.39, 0.08]",+0.17,"[−0.16, 0.56]"
-CRACK500*,+0.10,"[−0.25, 0.45]",+2.29,"[1.34, 3.14]"
-CFD,−0.01,"[−0.67, 0.43]",+1.28,"[0.38, 2.34]"
+Fit,Dataset,"Dice (pp), simultaneous 95% CI","Order (pp), simultaneous 95% CI","Narrow recovery (pp), simultaneous 95% CI"
+Frozen backbone,DeepCrack,"−0.14 [−0.39, 0.08]","+0.17 [−0.16, 0.56]",—
+Frozen backbone,CRACK500*,"+0.10 [−0.25, 0.45]","+2.29 [1.34, 3.14]",—
+Frozen backbone,CFD,"−0.01 [−0.67, 0.43]","+1.28 [0.38, 2.34]",—
+"End-to-end, both losses",DeepCrack,"+0.36 [−2.05, 2.33]","+0.03 [−0.17, 0.29]","+2.18 [−4.94, 10.00]"
+"End-to-end, both losses",CRACK500*,"+0.19 [−1.50, 2.12]","+0.31 [−0.49, 1.07]","+1.90 [−10.57, 13.38]"
+"End-to-end, both losses",CFD,"−0.10 [−5.31, 5.18]","+0.08 [−0.49, 0.61]","+1.32 [−9.53, 14.64]"

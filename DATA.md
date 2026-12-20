@@ -12,6 +12,12 @@ Obtain the original files from the records below. Each ZIP must use the member p
 
 The supplied splits remove 12 training views with overlapping parent identifiers and one near-duplicate test view. Grayscale photographs use area resampling, training masks use nearest-exact interpolation, and bilinear interpolation returns predicted probabilities to the native annotation grid before rounding.
 
+## External road surveys
+
+Table 10 uses direct resizing and the source validation cutoff. The [EdmCrack600](https://github.com/mqp2259/EdmCrack600) and [CrackTrans](https://github.com/JzhongUTK/Pavement-crack-dataset) images and labels must be obtained from the providers. Keep the original CrackTrans ZIP intact. The [paired protocol](experiments/protocol/paired.json) records its SHA-256. The [Edmonton](experiments/protocol/edmonton.csv) and [CrackTrans](experiments/protocol/cracktrans.csv) manifests retain 593 of 600 and 312 of 455 pairs, respectively. No image from these two sets was used for fitting or selecting a threshold. Edmonton also served in an earlier input-scale analysis.
+
+The [paired guide](experiments/paired/README.md) describes scoring and duplicate screening. Only the numerical results, manifests and code for these extensions are included here. Consult each provider for terms governing the source images and masks.
+
 ## Industrial fine-tuning
 
 Each seed has a recorded schedule of 1,440 crops in 240 batches, with pixel coordinates, crop span, rotation, reflection and foreground count. The schedule selects 440 CSB, 480 CiF, 320 BAM and 200 dacl crops. The industrial base starts from the road checkpoint for the same seed. The spatial extension starts from that same road checkpoint with an initially zero correction. Its loss adds a balanced coarse foreground/background term with coefficient 0.1.
