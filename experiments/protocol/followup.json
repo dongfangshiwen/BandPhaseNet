@@ -1,0 +1,49 @@
+{
+  "runs": [
+    [
+      "joint",
+      71
+    ],
+    [
+      "broadcast",
+      71
+    ],
+    [
+      "joint",
+      89
+    ],
+    [
+      "broadcast",
+      89
+    ],
+    [
+      "view",
+      17
+    ],
+    [
+      "mixedview",
+      17
+    ],
+    [
+      "view",
+      29
+    ],
+    [
+      "mixedview",
+      29
+    ],
+    [
+      "view",
+      47
+    ],
+    [
+      "mixedview",
+      47
+    ]
+  ],
+  "recipe": "Follow the initial paired protocol unchanged: 200 epochs, validation optimum every fifth epoch, first tie, locked threshold. Same initializations, augmentations, ordering, optimizer, 8000 updates. No test-based selection. No inference changes.",
+  "phase": "Exploratory extension after seeing three seeds. Five paired seeds 17/29/47/71/89. Joint minus broadcast. Dice, mixed cell Order, narrow segment recovery on DeepCrack, processed CRACK500 and CFD plus Dice on Edmonton and CrackTrans. Bonferroni family 11. Show seed sensitivity including new pair alone.",
+  "controls": "Use 17/29/47. Exact scale batch input for view and mixedview including BN, no scale loss. Delta loss=((scale-view)+(joint-mixedview))/2. Delta views=((view-own)+(mixedview-mixed))/2. Two external surveys, family of four Bonferroni intervals. Report single contrasts and source performance descriptively. All comparisons exploratory with datasets seen earlier.",
+  "inference": "Same direct resize, prior datasets unchanged. 102400 paired multinomial draws of source groups or images and seeds per cohort. Sensitivity checks for 5,10,20 consecutive ID blocks in external surveys; no claims of new independent external validation.",
+  "initial_protocol": "paired.json"
+}

@@ -1,16 +1,18 @@
 # BandPhaseNet
 
-**BandPhaseNet for Surface Crack Segmentation in Civil Infrastructure Using Band-Wise Fusion and Four-Phase Refinement**
+**BandPhaseNet for Surface Crack Segmentation in Civil Infrastructure Using Band-Wise Fusion and Dynamic Neighborhood Refinement**
 
 Wenyan Liu, Lei Zhao, Qiang Gao and Yufeng Li
 
 Corresponding authors · Qiang Gao and Yufeng Li
 
-BandPhaseNet is a PyTorch model for tracing surface cracks in photographs. A shared transformer locates the crack region, and a directional convolutional decoder follows fine lines. The model adjusts the four pixels in each 2 × 2 decoder cell separately, so a thin crack and its immediate background can receive different corrections.
+BandPhaseNet traces surface cracks in photographs. The 9,104,190-parameter road model achieved the highest three-seed mean foreground Dice among seven networks on DeepCrack (85.36%), processed CRACK500 (62.88%) and CFD (61.76%). Each model used its own DeepCrack validation cutoff.
+
+**What can the experiments establish?** With the backbone frozen, the dynamic head recovered 1.64 and 1.85 percentage points more narrow crack segments than a parameter-matched convolutional head on the two transfer sets. Both heads predict four corrections. A different experiment asks whether the four corrections must be distinct. The five-seed comparison leaves that question open.
 
 [Quick start](#quick-start) · [Checkpoints](#checkpoints) · [Road results](#road-results) · [Experiments](#decoder-and-transfer-experiments) · [Tables 1–14](experiments/results/paper/README.md) · [Architecture](#architecture) · [Data and splits](DATA.md)
 
-**Paired experiments.** [12 new training runs](experiments/paired/README.md) test mixed-cell supervision, scale consistency and separate versus shared pixel corrections. Each fit has 9,104,190 parameters. The [results](#paired-training-and-transfer) include six archived controls, per-image counts and a CPU replay of the estimates.
+[Reproduce the comparisons](experiments/paired/README.md) with the public code, per-image counts, 5,600 epoch records and checkpoint selections for 28 full-network fits. The ten follow-up fits extend the paired-seed experiment and separate scale supervision from exposure to additional views during batch normalization.
 
 ## Quick start
 
@@ -94,7 +96,7 @@ flowchart LR
     I -->|Line cues| N
     S --> B["Band-wise fusion"]
     N -->|Native logits| B
-    B --> P["Four-phase refinement"]
+    B --> P["Dynamic neighborhood refinement"]
     N -->|Fine features| P
     I -->|Image cues| P
     P --> M["Crack probability"]
@@ -102,7 +104,9 @@ flowchart LR
 
 1. **Shared encoder.** A single vision transformer processes a 448 × 448 local view and a 224 × 224 reflected context view derived from the same input. The encoder aligns their features on a 28 × 28 grid.
 2. **Band-wise fusion.** The semantic decoder provides a logit map `S`. The directional decoder produces `N`, which is split into smooth support `L` and detail `H = N − L`. Two pixelwise gates combine them as `Z = S + a(L − S) + bH`. A sharp line can retain a high detail weight even when the surrounding region receives a low weight.
-3. **Four-phase refinement.** The head predicts neighbor weights and a bounded offset for each of four pixel positions. Pixel shuffle returns the residuals to the 256 × 256 grid before the sigmoid. A shared residual would preserve the score difference between any two pixels in a cell. Separate residuals can change their order.
+3. **Dynamic neighborhood refinement.** Each cell predicts weights on the center and four axial neighbors for each of its four pixel positions. Subtracting 1/5 from each softmax weight gives a zero-sum filter. The weighted term vanishes in a uniform neighborhood. A bounded offset can still adjust the logit. Pixel shuffle routes the corrections to the original grid. The head has 1,224 parameters, compared with 1,230 in the fixed control.
+
+**Training experiment.** Foreground-weighted scale consistency compares a reduced view with the detached average probability of the four original pixels. This optional loss adds no inference parameters. The road benchmark uses region supervision alone.
 
 The optional industrial model adds **1,409 parameters**. Three crack prototypes and three background prototypes produce a bounded spatial correction before the final sigmoid.
 
@@ -127,7 +131,7 @@ Here bold marks simultaneous 95% intervals excluding zero, including the adverse
 
 ### Paired training and transfer
 
-[Table 10](experiments/results/paper/table_10.csv) compares six BandPhaseNet configurations with two reference networks. Each entry is the mean foreground Dice (%) across three seeds, using each fit's DeepCrack validation cutoff. Bold marks the highest displayed mean per column. CRACK500* is the processed split.
+[Table 10](experiments/results/paper/table_10.csv) compares eight BandPhaseNet configurations with two reference networks. Each entry is the mean foreground Dice (%) across three seeds, using each fit's DeepCrack validation cutoff. Bold marks the highest displayed mean per column. CRACK500* is the processed split.
 
 | Model | DeepCrack | CRACK500* | CFD | Edmonton (593) | CrackTrans (312) |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -136,13 +140,15 @@ Here bold marks simultaneous 95% intervals excluding zero, including the adverse
 | Original | 85.36 | 62.88 | **61.76** | 8.17 | 24.95 |
 | Shared | 85.65 | 63.02 | 61.42 | **9.47** | **29.20** |
 | Mixed cells | 85.17 | 61.47 | 60.01 | 6.54 | 23.63 |
+| Views only | 84.68 | 61.60 | 61.27 | 6.92 | 21.31 |
 | Scale | **85.91** | 62.93 | 61.60 | 8.11 | 28.36 |
+| Mixed + views | 84.78 | 62.67 | 61.06 | 7.55 | 26.96 |
 | Joint | 85.33 | **63.04** | 61.59 | 9.41 | 27.20 |
 | Joint, shared | 84.97 | 62.86 | 61.69 | 7.50 | 26.68 |
 
-**Do separate corrections help?** With both losses active, Joint and Joint, shared differ only in whether each pixel receives its own correction or the cell mean. Separate corrections increased narrow-segment recovery by 2.18, 1.90 and 1.32 percentage points on the three road sets, respectively. Dice changed by +0.36, +0.19 and −0.10 points. All nine simultaneous intervals for Dice, ordering and recovery include zero. [Table 7](experiments/results/paper/table_07.csv) reports the end-to-end and frozen-backbone comparisons separately.
+**Do the four corrections need to differ?** [Table 7](experiments/results/paper/table_07.csv) compares Joint with Joint, shared across five paired seeds. The respective road Dice differences were +0.29, +0.38 and +0.11 percentage points. Narrow-segment recovery changed by +0.95, −1.22 and +0.91 points. All 11 adjusted intervals included zero. Table 10 above uses only the three seeds common to all variants.
 
-**What transfers?** The estimated effect of scale consistency, averaged over training with and without the mixed-cell loss, was +1.41 Dice points on Edmonton (simultaneous 95% interval 0.09 to 3.11) and +3.49 on CrackTrans (0.57 to 7.24). The effect was positive for each seed. The intervals for Joint minus Original include zero on both sets. Shared had the highest mean Dice on both external sets. Edmonton had been examined previously. CrackTrans was a separate follow-up, and its scale interval includes zero when fields are grouped in blocks of 10 or 20 consecutive IDs. Neither set establishes a false-alarm rate on intact photographs. See [contrasts](experiments/results/paired/effects.csv) and [block sensitivity](experiments/results/paired/id_blocks.csv).
+**What transfers?** At fixed batch composition, adding the scale loss changed Dice by +1.53 points in Edmonton (adjusted 95% interval −1.52 to 5.80) and +3.65 on CrackTrans (−0.49 to 9.57). Adding reduced views alone changed Dice by −0.12 and −0.16 points. These contrasts average over mixed-cell supervision on and off. Shared led both surveys. Both surveys had been inspected before this follow-up and contain only positive fields. See the [adjusted contrasts](experiments/results/paired/followup/effects.csv), [sensitivity to seed omission](experiments/results/paired/followup/loo.csv) and [image blocks](experiments/results/paired/followup/blocks.csv).
 
 ### Other transfer checks
 
@@ -150,7 +156,7 @@ Here bold marks simultaneous 95% intervals excluding zero, including the adverse
 
 **Industrial adaptation.** With spatial correction, BandPhaseNet exceeded the seven public comparators in mean Dice on BCL, BAM, A12 and UK masonry. The base variant scored higher than the spatial variant on BCL. Results vary substantially by domain. See [Table 11](experiments/results/paper/table_11.csv) and [Table 13](experiments/results/paper/table_13.csv).
 
-**Version scope.** [v1.0.1](https://github.com/dongfangshiwen/BandPhaseNet/releases/tag/v1.0.1) links nine earlier road and industrial checkpoints. The [paired experiment directory](experiments/paired/) contains the new trainer, scoring code, statistical replay and Figure 8 script. [Training histories](experiments/results/paired/training.csv) and [checkpoint hashes, epochs and cutoffs](experiments/results/paired/fits.csv) cover all 18 BandPhaseNet fits. The 12 new checkpoint binaries are not distributed. The count-based analysis runs without those files or the original images.
+**Version scope.** [v1.0.1](https://github.com/dongfangshiwen/BandPhaseNet/releases/tag/v1.0.1) links nine earlier road and industrial checkpoints. The [paired experiment directory](experiments/paired/) contains the new trainer, scoring code, statistical replay and Figure 8 script. [Training histories](experiments/results/paired/training.csv) and [checkpoint hashes, epochs and cutoffs](experiments/results/paired/fits.csv) cover all 28 BandPhaseNet fits. The 22 additional checkpoint binaries are not distributed. The count-based analysis runs without those files or the original images.
 
 ## Reproduce the road benchmark
 

@@ -1,5 +1,5 @@
 Refinement head,Head size,DeepCrack,Processed CRACK500,CFD
-Four-phase,"1,224",85.36,62.88,61.76
+Dynamic head,"1,224",85.36,62.88,61.76
 Fixed convolution,"1,230",84.33,62.37,62.75
 Shared residual,"1,224",85.65,63.02,61.42
 CARAFE-style,"1,223",85.52,62.12,61.28

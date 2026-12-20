@@ -1,7 +1,6 @@
-"""Rebuild Figure 8 from the public validation histories and paired estimates."""
+"""Redraw Figure 8 using the archived histories and adjusted contrasts."""
 
 import argparse
-import csv
 import numpy as np
 import matplotlib
 
@@ -10,149 +9,150 @@ import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 from matplotlib.ticker import MaxNLocator
 from pathlib import Path
-from ..design import RESULTS, SEEDS
+from ..design import RESULTS
+from ..replay import rows as read_csv
 
 
-def rows(name):
-    with (RESULTS / "paired" / name).open(encoding="utf-8", newline="") as f:
-        return list(csv.DictReader(f))
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", required=True, type=Path)
+    D = parser.parse_args().out
+    D.mkdir(exist_ok=False, parents=True)
+    history = read_csv(RESULTS / "paired" / "training.csv")
 
-
-def style(ax):
-    ax.spines[["top", "right"]].set_visible(False)
-    ax.spines[["bottom", "left"]].set_color("#8b9ba1")
-    ax.set_axisbelow(True)
-    ax.tick_params(length=2.1, width=0.5, pad=2, color="#5f6d71")
-
-
-def plot(a):
-    training = rows("training.csv")
-
-    def curves(m):
-        groups = [
-            [
-                float(r["val_dice"])
-                for r in training
-                if r["arm"] == m and int(r["seed"]) == seed and r["val_dice"]
-            ]
-            for seed in SEEDS
+    def curve(m, s):
+        v = [
+            float(r["val_dice"])
+            for r in history
+            if r["val_dice"] and r["arm"] == m and int(r["seed"]) == s
         ]
-        assert all(len(g) == 40 for g in groups)
-        return np.array(groups)
+        assert len(v) == 40
+        return v
 
-    ink = "#163f5d"
-    teal = "#096f66"
-    rust = "#a95521"
-    muted = "#858e92"
     plt.rcParams.update(
         {
             "font.family": "Times New Roman",
-            "font.size": 8.25,
+            "font.size": 8.35,
             "axes.linewidth": 0.55,
             "ps.fonttype": 3,
             "pdf.fonttype": 42,
             "svg.fonttype": "none",
             "axes.unicode_minus": True,
             "savefig.facecolor": "white",
+            "axes.titlepad": 3,
         }
     )
-    fig = plt.figure(figsize=(6.34, 3.41))
-    fig.text(0.006, 0.953, "(a)   DeepCrack validation", weight="bold", fontsize=10)
+
+    def style(ax):
+        ax.spines[["top", "right"]].set_visible(False)
+        ax.spines[["bottom", "left"]].set_color("#98a6ab")
+        ax.set_axisbelow(True)
+        ax.tick_params(length=2.2, width=0.5, pad=2, color="#66757e")
+
+    blue = "#204e72"
+    teal = "#036b61"
+    rust = "#a94c1d"
+    muted = "#535e67"
+    fig = plt.figure(figsize=(6.35, 3.50))
+    fig.text(0.008, 0.949, "(a)   DeepCrack validation", weight="bold", fontsize=10.2)
     fig.legend(
         handles=[
-            Line2D([0], [0], color=muted, ls="--", lw=1.2, label="Original"),
-            Line2D([0], [0], color=teal, lw=1.45, label="New fit"),
-            Line2D([0], [0], color="#bfddd9", lw=4.5, label="Seed range"),
+            Line2D([0], [0], color=teal, lw=1.5, label="First"),
+            Line2D([0], [0], color=muted, ls="--", lw=1.2, label="Control"),
+            Line2D([0], [0], color="#c7e5df", lw=4.9, label="First model, min–max"),
         ],
         frameon=False,
         loc="upper right",
-        bbox_to_anchor=(1.01, 1.017),
+        bbox_to_anchor=(1.01, 1.019),
         ncols=3,
-        columnspacing=0.9,
+        columnspacing=1,
         handletextpad=0.4,
-        handlelength=1.6,
+        handlelength=1.5,
     )
-    methods = ["mixed", "scale", "joint", "broadcast"]
-    labels = ["Mixed cells", "Scale consistency", "Joint", "Joint, shared"]
-    own = curves("own")
-    ys = [curves(m) for m in methods]
-    lo = 5 * np.floor(min(q.min() for q in [own] + ys) / 5)
-    hi = 5 * np.ceil(max(q.max() for q in [own] + ys) / 5)
+    data = []
+    for arm, ctrl, ns, title in [
+        ("joint", "broadcast", 5, "Joint vs. joint shared"),
+        ("scale", "view", 3, "Scale vs. views only"),
+        ("joint", "mixedview", 3, "Joint vs. mixed + views"),
+    ]:
+        seeds = (17, 29, 47, 71, 89)[:ns]
+        data.append(
+            (
+                np.array([curve(arm, s) for s in seeds]),
+                np.array([curve(ctrl, s) for s in seeds]),
+                title,
+            )
+        )
+    lo = 5 * np.floor(min(min(m.min(), n.min()) for m, n, _ in data) / 5)
+    hi = 5 * np.ceil(max(max(m.max(), n.max()) for m, n, _ in data) / 5)
     x = np.arange(5, 201, 5)
-    for j, (m, title) in enumerate(zip(methods, labels)):
-        ax = fig.add_axes([0.081 + 0.234 * j, 0.604, 0.195, 0.233])
+    for j, (y, z, t) in enumerate(data):
+        ax = fig.add_axes([0.077 + 0.316 * j, 0.612, 0.276, 0.22])
         style(ax)
-        y = ys[j]
         ax.grid(axis="y", color="#e2e9eb", lw=0.5)
-        ax.fill_between(x, y.min(0), y.max(0), lw=0, color="#cde6e2")
-        ax.plot(x, own.mean(0), color="#747b82", lw=0.9, ls=(0, (3, 2)))
+        ax.fill_between(x, y.min(0), y.max(0), lw=0, color="#c7e5df")
         ax.plot(x, y.mean(0), color=teal, lw=1.15)
+        ax.plot(x, z.mean(0), color=muted, lw=0.98, ls=(0, (3, 2)))
         ax.set_xlim(0, 200)
-        ax.set_xticks([0, 100, 200])
+        ax.set_xticks([0, 50, 100, 150, 200])
         ax.set_ylim(lo, hi)
         ax.yaxis.set_major_locator(MaxNLocator(nbins=4, integer=True))
-        ax.set_title(title, fontweight="bold", fontsize=8.5, pad=3)
+        ax.set_title(t, fontweight="bold", fontsize=8.7, pad=3)
         if j == 0:
             ax.set_ylabel("Dice (%)", labelpad=1)
         else:
             ax.tick_params(labelleft=False)
         ax.set_xlabel("Epoch", labelpad=0)
     fig.text(
-        0.006, 0.421, "(b)   External Dice differences", weight="bold", fontsize=10
+        0.008, 0.431, "(b)   External Dice differences", weight="bold", fontsize=10.2
     )
     fig.text(
         0.996,
-        0.421,
-        "Adjusted 95% intervals within each study",
+        0.431,
+        "Paired estimates with adjusted 95% intervals",
         style="italic",
         ha="right",
         fontsize=8.5,
     )
-    data = rows("effects.csv")
-    effects = ["joint-own", "scale_effect", "joint-broadcast"]
-    for j, (c, title, color) in enumerate(
-        [("edm", "Edmonton", rust), ("trans", "CrackTrans", ink)]
-    ):
-        ax = fig.add_axes([0.247 + 0.394 * j, 0.133, 0.326, 0.19])
+    rows = read_csv(RESULTS / "paired" / "followup" / "effects.csv")
+    fx = ["Dice", "views", "loss"]
+    ext = [r for r in rows if r["cohort"] in ("edm", "trans")]
+    mx = max(abs(float(v[s])) for v in ext for s in ("lower", "upper"))
+    lim = max(4, np.ceil(mx / 2) * 2)
+    for j, (c, title) in enumerate([("edm", "Edmonton"), ("trans", "CrackTrans")]):
+        ax = fig.add_axes([0.248 + 0.39 * j, 0.137, 0.328, 0.206])
         style(ax)
         ax.axvline(0, color="#67757e", lw=0.8, ls="--")
         ax.grid(axis="x", color="#e0e5e5", lw=0.6)
-        items = [
-            next(r for r in data if r["cohort"] == c and r["effect"] == h)
-            for h in effects
-        ]
-        for i, v in enumerate(items):
+        for i, (h, col) in enumerate(zip(fx, [blue, rust, teal])):
+            v = next(r for r in ext if r["cohort"] == c and r["effect"] == h)
             point, l, u = [float(v[k]) for k in ["pp", "lower", "upper"]]
-            ax.hlines(2 - i, l, u, color=color, linewidth=1.15)
-            ax.vlines([l, u], 2 - i - 0.12, 2 - i + 0.12, color=color, linewidth=0.85)
+            ax.hlines(2 - i, l, u, color=col, linewidth=1.2)
+            ax.vlines([l, u], 2 - i - 0.115, 2 - i + 0.115, color=col, linewidth=0.9)
             ax.plot(
                 point,
                 2 - i,
                 "o",
-                mec=color,
-                mfc=color if l * u > 0 else "white",
+                mec=col,
+                mfc=col if l * u > 0 else "white",
                 markersize=4.8,
             )
         ax.set_ylim(-0.5, 2.5)
+        ax.set_xlim(-lim * 1.05, lim * 1.05)
         ax.set_yticks([2, 1, 0])
         ax.tick_params(axis="y", length=0)
         ax.set_yticklabels(
-            ["Joint − original", "Scale effect", "Joint − joint (shared)"]
+            ["Separate − shared", "Extra views alone", "Loss at fixed views"]
             if j == 0
             else ["", "", ""]
         )
-        ax.set_title(title, weight="bold", fontsize=9, pad=2.5)
-        ax.xaxis.set_major_locator(MaxNLocator(nbins=5))
-        ax.margins(x=0.09)
+        ax.set_title(title, weight="bold", fontsize=9, pad=3.6)
+        ax.xaxis.set_major_locator(MaxNLocator(nbins=5, integer=True))
         ax.set_xlabel("Dice difference (percentage points)", labelpad=1)
     for ext in ["svg", "png", "eps", "pdf"]:
-        fig.savefig(a / ("Figure_08." + ext), dpi=600)
+        fig.savefig(D / ("Figure_08." + ext), dpi=600)
     plt.close(fig)
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", type=Path, required=True)
-    args = parser.parse_args()
-    args.out.mkdir(parents=True, exist_ok=False)
-    plot(args.out)
+    main()

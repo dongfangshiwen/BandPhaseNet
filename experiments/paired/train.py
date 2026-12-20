@@ -11,7 +11,7 @@ from bandphasenet.metrics import histogram, validation_cut
 from bandphasenet.training import save_state
 from bandphasenet.runtime import environment, autocast
 
-ARMS = ("own", "shared", "mixed", "scale", "joint", "broadcast")
+ARMS = ("own", "shared", "mixed", "scale", "joint", "broadcast", "view", "mixedview")
 
 
 def mixed(z, y):
@@ -38,14 +38,14 @@ def consistency(z, small, y):
 
 
 def objective(a, n, x, y):
-    k = len(x) // 3 if a in ("scale", "joint", "broadcast") else 0
+    k = len(x) // 3 if a in ("scale", "joint", "broadcast", "view", "mixedview") else 0
     raw = torch.cat((x, zoom(x[:k]).to(x.dtype)), 0) if k else x
     out = n(raw).float()
     z = out[: len(x)]
     loss = region_loss(z, y)
-    if a in ("mixed", "joint", "broadcast"):
+    if a in ("mixed", "joint", "broadcast", "mixedview"):
         loss = loss + 0.08 * mixed(z, y)
-    if k:
+    if k and a not in ("view", "mixedview"):
         loss = loss + 0.25 * consistency(z[:k], out[len(x) :], y[:k])
     return loss
 

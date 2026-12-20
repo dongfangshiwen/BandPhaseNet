@@ -1,4 +1,4 @@
-"""Reconstruct the end-to-end part of Table 7, Table 10, and Figure 8 contrasts."""
+"""Check the initial paired estimates and run the expanded manuscript analysis."""
 
 from collections import defaultdict
 import numpy as np
@@ -69,7 +69,7 @@ def calculate():
         )
         cols = keys if road else keys[:4]
         bank_rows = by_run(c)
-        if set(bank_rows) != {(a, s) for a in arms for s in SEEDS}:
+        if not {(a, s) for a in arms for s in SEEDS}.issubset(bank_rows):
             raise ValueError(c)
         for ai, a in enumerate(arms):
             for si, s in enumerate(SEEDS):
@@ -270,7 +270,9 @@ def verify_fits():
         logs[r["arm"], int(r["seed"])].append(r)
     fits = rows(DATA / "fits.csv")
     expected = {(a, s) for a in ALL for s in SEEDS}
-    check(len(fits) == 18 and set(logs) == expected, "Incomplete paired runs")
+    expected.update((a, s) for a in ("view", "mixedview") for s in SEEDS)
+    expected.update((a, s) for a in ("joint", "broadcast") for s in (71, 89))
+    check(len(fits) == 28 and set(logs) == expected, "Incomplete paired runs")
     adapter = {(r["arm"], int(r["seed"])): r for r in rows(DATA / "adapter.csv")}
     check(len(adapter) == 12, "Expected twelve validation replays")
     for f in fits:
@@ -297,7 +299,7 @@ def verify_fits():
             == [f["epoch"], f["cut"], f["validation_dice"]],
             f,
         )
-        if a in ALL[2:]:
+        if a in ALL[2:] and s in SEEDS:
             v = adapter[a, s]
             check(
                 f["source"] == "new"
@@ -325,26 +327,9 @@ def verify(reports):
                 else:
                     check(abs(float(x[k]) - float(v)) < 1e-9, (name, k, x[k], v))
         reports["paired_" + name] = [dict.fromkeys(archived[0], "") | r for r in values]
-    for i, c in enumerate(ROADS):
-        values = [
-            r[k]
-            for r in computed["effects"]
-            if r["cohort"] == c
-            for k in ("pp", "lower", "upper")
-        ]
-        compare(table(7)[3 + i][2:], values)
-    means = {(r["cohort"], r["arm"]): r for r in computed["means"]}
-    roads = {(r["cohort"], r["arm"]): r for r in rows("road_means.csv")}
-    canada = {r["model"]: r for r in rows("canada.csv") if r["mode"] == "direct"}
-    for i, a in enumerate(("snake", "linknet18") + ALL):
-        line = [
-            float(roads[c, a]["dice"]) if a in COMP else means[c, a]["Dice"]
-            for c in ROADS
-        ]
-        for c in ("edm", "trans"):
-            entry = canada[a] if c == "edm" and a in COMP else means[c, a]
-            line.extend(float(entry[k]) for k in ("Dice", "Precision", "Recall"))
-        compare(table(10)[i][1:], line)
+    from .followup import verify_expanded
+
+    verify_expanded(reports, by_run)
     print(
-        "Paired training: 12 new and 6 archived fits, 114 image-count sets, 15 contrasts, 18 block checks, Tables 7 and 10 verified."
+        "Paired training: 28 fits, 5,600 epochs, initial and extended analyses, Tables 7 and 10 verified."
     )

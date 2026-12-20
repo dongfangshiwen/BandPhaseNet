@@ -2,7 +2,7 @@
 
 Run these commands from the root of a Git checkout. The experiment scripts and archived counts live in this checkout. The installable package contains the network and its baseline protocols.
 
-The [paired experiment guide](paired/README.md) covers the 12 new full-network fits, six archived controls, external cohorts, Tables 7 and 10 and Figure 8.
+The [paired experiment guide](paired/README.md) covers the 22 additional full-network fits, six archived controls, external cohorts, Tables 7 and 10 and Figure 8.
 
 ## Check the paper without a GPU
 
@@ -22,14 +22,14 @@ The first replay only checks the results. The second also writes head metrics, p
 | [Table 5](results/paper/table_05.csv) | [Five-seed factorial](results/gate_seeds.csv), [effects](results/gate_effects.csv) | Recompute mean Dice, segment recovery and interpolated pixel recall at 1% pixel FPR |
 | [Table 6](results/paper/table_06.csv) | [Matched heads](results/replacement_seeds.csv), [effects](results/replacement_effects.csv) | Recompute three-seed Dice means for five end-to-end models |
 | [Table 7 (frozen rows) and Tables 8–9](results/paper/table_07.csv) | [Image counts](results/counts/), [training curves](results/training_curves.csv), [selections](results/head_fits.csv) | Recompute the eight head rows and both families of paired bootstrap intervals |
-| [Table 7 (end-to-end rows)](results/paper/table_07.csv) and [Table 10](results/paper/table_10.csv) | [Paired fits and counts](results/paired/), [protocol](protocol/paired.json) | Verify 18 fits, 114 count sets, 15 contrasts, 18 block checks and printed results |
+| [Table 7 (end-to-end rows)](results/paper/table_07.csv) and [Table 10](results/paper/table_10.csv) | [Paired fits and counts](results/paired/), [protocol](protocol/paired.json) | Verify 28 fits, 188 count sets, the original and [expanded analyses](protocol/followup.json) and the printed values |
 | [Edmonton scale diagnostic](results/edmonton_modes.csv) | [Scale counts](results/counts/scale.csv), [cutoffs](protocol/scale.json), [individual runs](results/canada_seeds.csv) | Recompute all 27 overlap, precision and recall results and verify their three-seed means |
 
 The [complete table index](results/paper/README.md) also includes Tables 1, 4 and 11–14 as transcriptions. Raw runs for those tables and the earlier end-to-end ablation trainers are outside this update. The main [road model and industrial protocols](../README.md#reproduce-the-road-benchmark) remain available. The original [v1.0.1](https://github.com/dongfangshiwen/BandPhaseNet/releases/tag/v1.0.1) links to nine checkpoints. This checkout adds no new pretrained weights.
 
 ## Which model produced each number?
 
-The original network in Table 2 is trained end to end. It has 9,104,190 parameters. The five-seed experiment in Table 5 uses seeds 17, 29, 47, 71 and 89. The frozen rows of Table 7 and Tables 8–9 use a separately trained parent with 9,102,966 parameters and a frozen encoder, both decoders, the first native correction and the fusion gates. Only the final replacement head is trainable. The end-to-end rows of Table 7 compare two fully trained models. Table 10 includes six end-to-end variants and two reference networks with locked source cutoffs.
+The original network in Table 2 is trained end to end. It has 9,104,190 parameters. The five-seed experiment in Table 5 uses seeds 17, 29, 47, 71 and 89. The frozen rows of Table 7 and Tables 8–9 use a separately trained parent with 9,102,966 parameters and a frozen encoder, both decoders, the first native correction and the fusion gates. Only the final replacement head is trainable. The end-to-end rows of Table 7 compare two fully trained models. Table 10 includes eight end-to-end variants and two reference networks with locked source cutoffs.
 
 | Table 8 row | Run key | Head parameters | Inputs | Centered term |
 | --- | --- | ---: | ---: | --- |

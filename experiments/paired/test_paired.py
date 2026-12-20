@@ -7,7 +7,7 @@ from torch.nn import functional as F
 from bandphasenet.data import rows
 from bandphasenet.refinement import PhaseDecoder
 from ..design import PROTOCOL
-from .train import mixed, consistency, zoom
+from .train import mixed, consistency, zoom, objective
 from .evaluate import counts
 from .replay import verify_fits
 
@@ -52,6 +52,28 @@ class PairedTests(unittest.TestCase):
         self.assertIsNone(full.grad)
         self.assertGreater(small.grad.abs().sum().item(), 0.0)
         self.assertEqual(small.grad[:, :, :64].abs().sum().item(), 0.0)
+
+    def test_matched_batches(self):
+        # The reduced views must enter the same forward pass even at zero loss.
+        for size in (5, 6):
+            x = torch.arange(size * 256**2).reshape(size, 1, 256, 256).float() % 251
+            y = (x > 210).float()
+            k = size // 3
+            observed = []
+
+            def forward(t):
+                observed.append(t.clone())
+                return t / 128 - 1
+
+            for active, control in (("scale", "view"), ("joint", "mixedview")):
+                with_loss = objective(active, forward, x, y)
+                no_loss = objective(control, forward, x, y)
+                torch.testing.assert_close(observed[-2], observed[-1])
+                torch.testing.assert_close(observed[-1], torch.cat([x, zoom(x[:k])]))
+                z = observed[-1] / 128 - 1
+                delta = 0.25 * consistency(z[:k], z[size:], y[:k])
+                self.assertGreater(float(delta), 0)
+                torch.testing.assert_close(with_loss - no_loss, delta)
 
     def test_cutoff(self):
         r = counts(
