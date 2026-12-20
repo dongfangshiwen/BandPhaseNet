@@ -3,7 +3,7 @@
 import argparse, json, math
 from pathlib import Path
 import torch
-from . import BandPhaseNet
+from .model import BandPhaseNet, FusedOnly
 from .data import load_road, order, augment
 from .metrics import histogram, validation_cut
 from .training import region_loss, save_state
@@ -17,6 +17,11 @@ def main():
     p.add_argument("--seed", type=int, default=17)
     p.add_argument("--epochs", type=int, default=200)
     p.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
+    p.add_argument(
+        "--no-head",
+        action="store_true",
+        help="Train the 9,102,966-parameter parent for frozen-head experiments.",
+    )
     args = p.parse_args()
     if args.epochs < 1:
         p.error("--epochs must be positive")
@@ -30,6 +35,9 @@ def main():
         raise ValueError("Training and validation groups overlap.")
     net = BandPhaseNet(args.seed).to(args.device)
     net.prepare_training(args.seed)
+    if args.no_head:
+        # Keep the original RNG order and the native decoder's first correction.
+        net.net.guide = FusedOnly()
     optim = torch.optim.AdamW(
         net.parameters(),
         lr=0.0003,
@@ -71,6 +79,8 @@ def main():
             net.eval()
             cut, dice = validation_cut(histogram(net, vx, truth, args.device))
             row.update(cut=cut, validation_dice=dice)
+            if args.no_head:
+                row["no_head"] = True
             if dice > best:
                 best = dice
                 save_state(args.out / "best.pt", net)

@@ -1,0 +1,9 @@
+Refinement head,Head size,DeepCrack,Processed CRACK500,CFD
+Four-phase,"1,224",85.36,62.88,61.76
+Fixed convolution,"1,230",84.33,62.37,62.75
+Shared residual,"1,224",85.65,63.02,61.42
+CARAFE-style,"1,223",85.52,62.12,61.28
+DySample-style,"1,209",84.92,60.54,59.29
+vs. Shared residual,Δ (pp),"−0.29 [−1.83, 1.42]","−0.14 [−2.49, 2.43]","0.34 [−4.46, 4.37]"
+vs. CARAFE-style,Δ (pp),"−0.17 [−2.16, 2.04]","0.76 [−0.91, 3.32]","0.48 [−2.09, 3.98]"
+vs. DySample-style,Δ (pp),"0.44 [−1.96, 2.36]","2.34 [1.10, 3.94]","2.47 [−1.27, 8.43]"

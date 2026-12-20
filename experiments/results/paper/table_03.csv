@@ -1,0 +1,9 @@
+Method,Processed CRACK500 (n = 200) / Precision ↑,Processed CRACK500 (n = 200) / Recall ↑,Processed CRACK500 (n = 200) / Centerline,CFD (n = 118) / Precision ↑,CFD (n = 118) / Recall ↑,CFD (n = 118) / Centerline
+CrackSnakeNet,44.55,78.62,80.46,47.64,72.19,78.30
+DMSRCrack,62.22,58.85,63.06,67.13,48.56,56.14
+HrSegNet-B64,62.91,48.56,51.13,70.87,42.71,49.31
+LinkNet-18,62.54,60.19,63.99,67.38,55.10,62.54
+DeepLabV3,41.62,47.78,42.61,35.07,30.21,29.59
+SegFormer-B0,60.23,55.73,54.80,60.35,46.17,49.29
+BandPhaseNet,63.21,62.60,64.96,70.83,55.13,63.48
+Δ vs CrackSnakeNet 95% interval,"+18.66 [14.5,22.7]","−16.02 [−20.0,−12.4]","−15.50 [−19.9,−11.7]","+23.19 [12.9,33.0]","−17.05 [−25.7,−10.3]","−14.82 [−22.6,−9.0]"

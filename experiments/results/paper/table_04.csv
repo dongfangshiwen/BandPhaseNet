@@ -1,0 +1,17 @@
+Control,DeepCrack,Processed CRACK500,CFD
+"60 epochs, retrained controls",,,
+Remove centerline loss,"−0.32 [−1.49, 0.49]","+0.67 [−0.26, 1.55]","+1.01 [0.29, 1.78]"
+Keep one structure scale,"0.00 [−0.82, 1.18]","+0.20 [−1.34, 1.41]","+0.65 [−0.80, 3.02]"
+Fix all three mixing weights,"+0.36 [−1.11, 3.62]","+0.47 [−1.40, 3.10]","+1.60 [−0.82, 4.31]"
+"200 epochs, fixed weights",,,
+Bypass four-phase head,"+1.26 [0.49, 2.44]","+2.51 [1.62, 3.56]","+3.00 [2.09, 4.41]"
+"Fixed weights, one term in Eq. (9) disabled",,,
+Disable neighbor term,"+0.31 [0.11, 0.54]","+0.76 [0.37, 1.46]","+3.26 [1.64, 6.08]"
+Disable bounded offset,"+0.64 [−0.05, 1.73]","+1.60 [0.83, 2.56]","−0.36 [−2.22, 1.47]"
+"200 epochs, retrained head controls",,,
+Omit four-phase head,"+0.06 [−2.16, 1.81]","+1.75 [−0.22, 4.81]","+1.80 [−2.17, 4.61]"
+Matched convolutional head,"+1.03 [−0.22, 2.45]","+0.51 [−1.71, 2.16]","−0.99 [−5.18, 1.70]"
+"200 epochs, retrained gate control",,,
+Tie the two band gates (a = b),"+0.62 [−0.87, 2.17]","+1.16 [−0.80, 4.73]","+0.25 [−1.71, 3.62]"
+"Segment recovery at D ≤ 2 pixels, retrained heads, 200-epoch budget",,,
+Matched convolutional head,"+1.22 [−3.15, 7.43]","−0.22 [−5.38, 6.56]","−1.08 [−9.02, 4.76]"

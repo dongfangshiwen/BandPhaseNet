@@ -1,0 +1,15 @@
+Gates and mixing rule,DeepCrack,Processed CRACK500,CFD
+A. Mean foreground Dice (%),,,
+"Separate, dynamic (full)",85.27,62.86,62.18
+"Tied, dynamic",84.67,62.07,61.41
+"Separate, fixed",84.39,62.15,61.98
+"Tied, fixed",85.00,62.41,62.70
+B. Dice effects in percentage points with simultaneous 95% intervals,,,
+Separate minus tied,"−0.01 [−1.04, 1.12]","+0.26 [−1.11, 2.42]","+0.02 [−1.84, 2.29]"
+Dynamic minus fixed,"+0.27 [−0.79, 1.19]","+0.19 [−2.06, 1.46]","−0.54 [−4.54, 1.17]"
+Interaction,"+1.22 [−0.16, 3.10]","+1.04 [−0.52, 2.94]","+1.48 [−0.88, 3.99]"
+C. Segment recovery / pixel recall at 1% background FPR (%),,,
+"Separate, dynamic (full)",57.01 / 88.72,47.21 / 63.99,60.48 / 74.45
+"Tied, dynamic",56.92 / 87.84,46.30 / 62.94,58.46 / 72.87
+"Separate, fixed",55.91 / 87.47,48.05 / 62.87,59.33 / 73.89
+"Tied, fixed",57.65 / 88.30,46.79 / 63.43,61.23 / 74.00

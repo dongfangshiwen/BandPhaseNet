@@ -1,0 +1,20 @@
+Model and input,Dice (%),Thin segments recovered (%)
+"NCCD-PF, 5,388 patches, original batch order",,
+LinkNet-18,24.88,27.38
+CrackSnakeNet,32.15,30.63
+BandPhaseNet,39.53,56.08
+No refinement + spatial correction,41.31,58.18
+Matched convolution + spatial correction,45.02,63.66
+BandPhaseNet + spatial correction,43.95,62.05
+"NCCD-PF, same patches, reversed batches (exploratory)",,
+Matched convolution + spatial correction,42.05,61.58
+BandPhaseNet + spatial correction,44.00,61.46
+"Fresh concrete, 112 held-out photographs, region-loss adaptation",,
+"BandPhaseNet, 256-pixel input",53.29,13.62
+"BandPhaseNet, 512-pixel low-pass control",65.05,17.39
+"BandPhaseNet, 512-pixel native detail",67.48,22.03
+"CrackSnakeNet, region loss",78.78,55.36
+"BLURRED CRACK, 16 native bridge photographs, frozen industrial weights",,
+LinkNet-18,1.51,5.09
+CrackSnakeNet,4.97,8.74
+BandPhaseNet,5.21,7.11

@@ -8,6 +8,13 @@ from .refinement import BandFusion, PhaseDecoder
 from .features import up
 
 
+class FusedOnly(nn.Module):
+    """Pass through the fused logits when training the neutral parent."""
+
+    def forward(self, raw, fused, fine):
+        return fused
+
+
 class Decoder(nn.Module):
     def __init__(self):
         super().__init__()

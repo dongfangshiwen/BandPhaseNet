@@ -1,0 +1,4 @@
+# Reference counts and score tables are hashed as UTF-8 with LF.
+experiments/**/*.csv text eol=lf
+experiments/**/*.json text eol=lf
+experiments/*.json text eol=lf

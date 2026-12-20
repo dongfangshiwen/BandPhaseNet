@@ -1,0 +1,5 @@
+Experiment,Training and selection,Evaluation fields
+Road benchmark,"DeepCrack (239 train, 49 validation). Seven networks, 200 epochs.","DeepCrack (236), processed CRACK500 (200), CFD (118)."
+Decoder ablation,"60 or 200 epochs, or 1,200 updates on frozen features.","Five seeds in Table 5, three elsewhere. Edmonton in Tables 8 and 10."
+Industrial transfer,"240 updates on 1,440 crops per seed. Common validation set.","CSB (137), BCL (4,184 tiles), CiF (203), BAM (24)."
+Context transfer,Locked weights and cutoffs. Four archives added to three controls.,Six pixel and two patch tasks. UK and Greek tests after selection.

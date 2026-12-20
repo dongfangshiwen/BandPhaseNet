@@ -4,10 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "bandphasenet"
-version = "1.0.1"
+version = "1.1.0.dev0"
 description = "Band-wise logit fusion and four-phase refinement for surface crack segmentation"
 requires-python = ">=3.11"
 dependencies = ["torch", "torchvision", "transformers", "numpy", "scipy", "opencv-python-headless", "Pillow"]
+
+[project.optional-dependencies]
+experiments = ["scikit-image==0.26.0"]
 
 [tool.setuptools.packages.find]
 include = ["bandphasenet*"]
