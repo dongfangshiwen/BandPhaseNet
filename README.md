@@ -14,6 +14,14 @@ BandPhaseNet traces surface cracks in photographs. The 9,104,190-parameter road 
 
 [Reproduce the comparisons](experiments/paired/README.md) with the public code, per-image counts, 5,600 epoch records and checkpoint selections for 28 full-network fits. The ten follow-up fits extend the paired-seed experiment and separate scale supervision from exposure to additional views during batch normalization.
 
+## Narrow-segment recovery at matched error budgets
+
+The [Table 9 follow-up](experiments/budget/README.md) uses 12 existing frozen fits, three background-pixel FPR budgets and three road datasets. Transferring cutoffs calibrated on DeepCrack validation improved mean recovery by 1.09–2.05 percentage points across the nine comparisons. Seven simultaneous intervals excluded zero. Actual test FPR also rose in every comparison.
+
+Matching the actual test FPR reduced the differences to +0.26 to +1.29 points. On CFD at 0.25% FPR, recovery rose from 48.91% to 49.91% (difference +1.00 point, adjusted 95% interval 0.14 to 1.79). This was the only matched interval excluding zero in a post hoc sensitivity analysis. The test-rank diagnostic cannot select thresholds for deployment.
+
+[Per-head results](experiments/budget/results/summary.csv) · [Matched intervals](experiments/budget/results/sensitivity.csv) · [Recompute both analyses](experiments/budget/README.md#reproduce-the-analysis-without-a-gpu)
+
 ## Quick start
 
 Use Python 3.13 to match the reference environment. The pinned NumPy and SciPy versions require at least Python 3.12. The commands below install the CUDA 12.8 wheels.

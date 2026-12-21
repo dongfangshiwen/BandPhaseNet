@@ -365,6 +365,10 @@ def main():
     from .paired.replay import verify
 
     verify(reports)
+    from .budget.analysis import verify as verify_budget
+
+    for k, v in verify_budget().items():
+        reports["budget_" + k] = v
     if args.out:
         args.out.mkdir(parents=True, exist_ok=False)
         for name, data in reports.items():

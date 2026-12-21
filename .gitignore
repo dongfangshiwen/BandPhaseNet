@@ -11,3 +11,5 @@ weights/
 *.npy
 *.npz
 *.zip
+# Aggregated order statistics for paired FPR recalibration (no images).
+!experiments/budget/results/ranks/*.npz

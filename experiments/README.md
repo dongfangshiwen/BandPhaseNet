@@ -91,3 +91,7 @@ Predictions are rounded to 8-bit codes after native probability reconstruction. 
 - Edmonton FPR is a background **pixel** rate. No-overlap counts positive frames with zero true-positive pixels. All retained frames contain cracks, so neither quantity estimates false alarms on intact photographs.
 
 [Frozen-backbone estimates in Table 7](results/order_effects.csv) compare extended and shared heads across three roads and two outcomes. [Table 9 estimates](results/effects.csv) use head, centered loss and interaction across three roads and three outcomes. The interaction is the loss effect for the dynamic head minus the loss effect for the fixed head. The paired bootstrap samples image groups and seeds jointly across arms, with 102,400 draws per cohort and Bonferroni-adjusted two-sided intervals over 6 or 27 contrasts, respectively.
+
+## Operating-point follow-up for Table 9
+
+The [budget experiment](budget/README.md) reuses 12 of the 24 frozen fits. It adds no training epochs. The patch projection in the frozen ViT stays contiguous to reproduce the original BF16 scores. All 6,648 original image predictions were checked against archived counts at the validation Dice cutoffs. This check covers positive pixel counts, true positives, eligible segments and recovered segments. The full replay includes the nine transferred contrasts and both sets of point estimates. A separate rank-based check refits all nine diagnostic cutoffs in each bootstrap draw.

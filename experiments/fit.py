@@ -55,9 +55,10 @@ def parent(path, seed, device):
     net.load_state_dict(state, strict=True)
     if sum(p.numel() for p in net.parameters()) != 9102966:
         raise ValueError("The frozen backbone must retain the native decoder.")
-    return (
-        net.to(device, memory_format=torch.channels_last).eval().requires_grad_(False)
-    )
+    # The original frozen runs kept the newly initialized ViT patch projection
+    # contiguous. Forcing the entire parent to channels_last changes BF16 scores.
+    net.net.core.encoder.vit.to(memory_format=torch.contiguous_format)
+    return net.to(device).eval().requires_grad_(False)
 
 
 @torch.no_grad()
